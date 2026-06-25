@@ -19,6 +19,7 @@ public class LigaServiceImpl implements LigaService {
 
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private CampeonatoRepository campeonatoRepository;
+    @Autowired private ConviteRepository conviteRepository;
     @Autowired private GrupoBolaoRepository grupoBolaoRepository;
 
     @Value("${football-data.api.url:https://api.football-data.org/v4/competitions}") 
@@ -116,6 +117,23 @@ public class LigaServiceImpl implements LigaService {
     public List<Convite> listarConvitesPendentes(Long usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(UsuarioNaoExisteException::new);
         return conviteRepository.findByUsuarioConvidadoAndStatus(usuario, Convite.StatusConvite.PENDENTE);
+    }
+
+    @Override
+    @Transactional
+    public void entrarEmGrupoPublico(String grupoId, Long usuarioId) {
+        GrupoBolao grupo = grupoBolaoRepository.findById(grupoId).orElseThrow(() -> new ProjectException("Grupo nao encontrado"));
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(UsuarioNaoExisteException::new);
+
+        if (grupo.getPrivacidade() != GrupoBolao.Privacidade.PUBLICO) {
+            throw new ProjectException("O grupo nao e publico.");
+        }
+        if (grupo.getParticipantes().contains(usuario)) {
+            throw new ProjectException("Usuarios ja participantes nao podem entrar novamente.");
+        }
+
+        grupo.adicionarParticipante(usuario);
+        grupoBolaoRepository.save(grupo);
     }
 
 }

@@ -9,6 +9,15 @@ import java.util.List;
 
 @Repository
 public interface ConviteRepository extends JpaRepository<Convite, String> {
-    boolean existsByGrupoBolaoAndUsuarioConvidadoAndStatus(GrupoBolao gb, Usuario uc, Convite.StatusConvite s);
-    List<Convite> findByUsuarioConvidadoAndStatus(Usuario uc, Convite.StatusConvite s);
+    
+    boolean existsByGrupoBolaoAndUsuarioConvidadoAndStatus(
+            GrupoBolao grupoBolao, 
+            Usuario usuarioConvidado, 
+            Convite.StatusConvite status
+    );
+
+    List<Convite> findByUsuarioConvidadoAndStatus(
+            Usuario usuarioConvidado, 
+            Convite.StatusConvite status
+    );
 }
