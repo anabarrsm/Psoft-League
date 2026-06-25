@@ -1,34 +1,38 @@
 package com.ufcg.psoft.project.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
+@Table(name = "usuarios")
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Usuario {
 
-    @JsonProperty("id")
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @JsonProperty("nome")
     @Column(nullable = false)
     private String nome;
 
-    @JsonProperty("endereco")
     @Column(nullable = false)
-    private String endereco;
+    private String endereco; 
 
-    @JsonIgnore
     @Column(nullable = false)
-    private String codigo;
+    private String codigo; 
+
+    @Column(nullable = true, unique = true) 
+    private String email;
+
+    @Column(nullable = true)
+    private String username;
+
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private Perfil perfil = Perfil.PADRAO;
+
+    public enum Perfil { PADRAO, ADMIN }
 }

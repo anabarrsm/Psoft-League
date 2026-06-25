@@ -2,6 +2,7 @@ package com.ufcg.psoft.project.service.usuario;
 
 import com.ufcg.psoft.project.exception.UsuarioNaoExisteException;
 import com.ufcg.psoft.project.exception.CodigoDeAcessoInvalidoException;
+import com.ufcg.psoft.project.exception.ProjectException;
 import com.ufcg.psoft.project.model.Usuario;
 import com.ufcg.psoft.project.repository.UsuarioRepository;
 import com.ufcg.psoft.project.dto.UsuarioPostPutRequestDTO;
@@ -34,7 +35,17 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public UsuarioResponseDTO criar(UsuarioPostPutRequestDTO usuarioPostPutRequestDTO) {
-        Usuario usuario = modelMapper.map(usuarioPostPutRequestDTO, Usuario.class);
+        // Regra do Bolão: Garantir e-mail único gerado a partir do nome
+        String emailSimulado = usuarioPostPutRequestDTO.getNome().toLowerCase().replaceAll("\\s+", "") + "@psoft.com";
+        if (usuarioRepository.existsByEmail(emailSimulado)) {
+            throw new ProjectException("Email ja cadastrado.");
+        }
+
+        Usuario usuario = modelMapper.map(usuario PostPutRequestDTO, Usuario.class);
+        usuario.setEmail(emailSimulado);
+        usuario.setUsername(usuarioPostPutRequestDTO.getNome().toLowerCase().replaceAll("\\s+", ""));
+        usuario.setPerfil(Usuario.Perfil.PADRAO);
+
         usuarioRepository.save(usuario);
         return modelMapper.map(usuario, UsuarioResponseDTO.class);
     }
