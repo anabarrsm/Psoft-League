@@ -41,7 +41,8 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new ProjectException("Email ja cadastrado.");
         }
 
-        Usuario usuario = modelMapper.map(usuario PostPutRequestDTO, Usuario.class);
+        Usuario usuario = modelMapper.map(usuarioPostPutRequestDTO, Usuario.class);
+        
         usuario.setEmail(emailSimulado);
         usuario.setUsername(usuarioPostPutRequestDTO.getNome().toLowerCase().replaceAll("\\s+", ""));
         usuario.setPerfil(Usuario.Perfil.PADRAO);

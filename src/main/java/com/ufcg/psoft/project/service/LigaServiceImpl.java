@@ -20,7 +20,6 @@ public class LigaServiceImpl implements LigaService {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private CampeonatoRepository campeonatoRepository;
     @Autowired private GrupoBolaoRepository grupoBolaoRepository;
-    @Autowired private ConviteRepository conviteRepository;
 
     @Value("${football-data.api.url:https://api.football-data.org/v4/competitions}") 
     private String apiUrl;
@@ -72,8 +71,20 @@ public class LigaServiceImpl implements LigaService {
         return campeonatoRepository.save(camp);
     }
 
-    @Override public GrupoBolao criarGrupo(GrupoBolao g, Long c) { return null; }
-    @Override public Convite convidarUsuario(String g, String e, Long o) { return null; }
-    @Override public List<Convite> listarConvitesPendentes(Long u) { return null; }
-    @Override public void entrarEmGrupoPublico(String g, Long u) {}
+    @Override
+    @Transactional
+    public GrupoBolao criarGrupo(GrupoBolao grupo, Long criadorId) {
+        Usuario criador = usuarioRepository.findById(criadorId).orElseThrow(UsuarioNaoExisteException::new);
+        Campeonato camp = campeonatoRepository.findById(grupo.getCampeonato().getId())
+                .orElseThrow(() -> new ProjectException("Campeonato nao encontrado"));
+
+        if (!camp.isAtivo()) {
+            throw new ProjectException("Apenas campeonatos ativos poderao receber grupos de bolao.");
+        }
+
+        grupo.setCriador(criador);
+        grupo.getParticipantes().add(criador);
+        return grupoBolaoRepository.save(grupo);
+    }
+
 }
