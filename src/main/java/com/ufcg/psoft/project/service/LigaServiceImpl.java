@@ -87,4 +87,35 @@ public class LigaServiceImpl implements LigaService {
         return grupoBolaoRepository.save(grupo);
     }
 
+    @Override
+    @Transactional
+    public Convite convidarUsuario(String grupoId, String emailConvidado, Long organizadorId) {
+        GrupoBolao grupo = grupoBolaoRepository.findById(grupoId).orElseThrow(() -> new ProjectException("Grupo nao encontrado"));
+        Usuario convidado = usuarioRepository.findByEmail(emailConvidado).orElseThrow(UsuarioNaoExisteException::new);
+
+        if (!grupo.getCriador().getId().equals(organizadorId)) {
+            throw new ProjectException("Apenas o organizador pode enviar convites.");
+        }
+        if (conviteRepository.existsByGrupoBolaoAndUsuarioConvidadoAndStatus(grupo, convidado, Convite.StatusConvite.PENDENTE)) {
+            throw new ProjectException("Convite duplicado pendente.");
+        }
+
+        Convite convite = Convite.builder()
+                .grupoBolao(grupo)
+                .organizador(grupo.getCriador())
+                .usuarioConvidado(convidado)
+                .status(Convite.StatusConvite.PENDENTE)
+                .build();
+
+        System.out.println("[NOTIFICAÇÃO] Para: " + convidado.getEmail() + " | Voce recebeu um convite para o grupo: " + grupo.getNome());
+        return conviteRepository.save(convite);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Convite> listarConvitesPendentes(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(UsuarioNaoExisteException::new);
+        return conviteRepository.findByUsuarioConvidadoAndStatus(usuario, Convite.StatusConvite.PENDENTE);
+    }
+
 }
