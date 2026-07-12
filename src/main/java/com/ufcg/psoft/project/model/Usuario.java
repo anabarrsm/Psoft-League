@@ -1,5 +1,8 @@
 package com.ufcg.psoft.project.model;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -35,4 +38,8 @@ public class Usuario {
     private Perfil perfil = Perfil.PADRAO;
 
     public enum Perfil { PADRAO, ADMIN }
+
+    @OneToMany(mappedBy = "usuario")
+    @Builder.Default
+    private Set<Palpite> palpites = new HashSet<>();
 }
