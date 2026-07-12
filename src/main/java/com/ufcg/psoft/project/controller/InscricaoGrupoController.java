@@ -13,7 +13,7 @@ public class InscricaoGrupoController {
     private LigaService ligaService;
 
     @PostMapping("/{grupoId}/entrar")
-    public ResponseEntity<?> entrarNoGrupo(@PathVariable String grupoId, @RequestParam Long usuarioId) {
+    public ResponseEntity<?> entrarNoGrupo(@PathVariable Long grupoId, @RequestParam Long usuarioId) {
         ligaService.entrarEmGrupoPublico(grupoId, usuarioId);
         return ResponseEntity.ok("Inscricao realizada com sucesso!");
     }

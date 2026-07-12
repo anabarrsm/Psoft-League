@@ -14,7 +14,7 @@ public class ConviteController {
     private LigaService ligaService;
 
     @PostMapping
-    public ResponseEntity<?> enviarConvite(@RequestParam String grupoId, @RequestParam String emailConvidado, @RequestParam Long organizadorId) {
+    public ResponseEntity<?> enviarConvite(@RequestParam Long grupoId, @RequestParam String emailConvidado, @RequestParam Long organizadorId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ligaService.convidarUsuario(grupoId, emailConvidado, organizadorId));
     }
 

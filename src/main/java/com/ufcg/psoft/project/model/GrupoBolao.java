@@ -13,8 +13,8 @@ import java.util.Set;
 @Builder
 public class GrupoBolao {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     
     private String nome;
     private String descricao;
@@ -35,6 +35,7 @@ public class GrupoBolao {
     @Builder.Default
     private Set<Usuario> participantes = new HashSet<>();
 
+
     public enum Privacidade { PUBLICO, PRIVADO }
 
     public void adicionarParticipante(Usuario usuario) {
@@ -42,5 +43,16 @@ public class GrupoBolao {
             throw new RuntimeException("Limite maximo atingido.");
         }
         this.participantes.add(usuario);
+    }
+
+    @OneToOne(mappedBy = "grupo", cascade = CascadeType.ALL)
+    private ConfiguracaoPontuacao configuracaoPontuacao;
+
+    public ConfiguracaoPontuacao getConfiguracaoPontuacao() {
+        return configuracaoPontuacao;
+    }
+
+    public void setConfiguracaoPontuacao(ConfiguracaoPontuacao configuracaoPontuacao) {
+        this.configuracaoPontuacao = configuracaoPontuacao;
     }
 }

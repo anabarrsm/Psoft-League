@@ -15,9 +15,9 @@ public interface LigaService {
     GrupoBolao criarGrupo(GrupoBolao grupo, Long criadorId);
     
     //  US4 - Convites para Grupos Privados
-    Convite convidarUsuario(String grupoId, String emailConvidado, Long organizadorId);
+    Convite convidarUsuario(Long grupoId, String emailConvidado, Long organizadorId);
     List<Convite> listarConvitesPendentes(Long usuarioId);
     
     //  US5 - Entrada em Grupos Públicos
-    void entrarEmGrupoPublico(String grupoId, Long usuarioId);
+    void entrarEmGrupoPublico(Long grupoId, Long usuarioId);
 }

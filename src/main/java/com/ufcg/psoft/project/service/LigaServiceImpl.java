@@ -90,7 +90,7 @@ public class LigaServiceImpl implements LigaService {
 
     @Override
     @Transactional
-    public Convite convidarUsuario(String grupoId, String emailConvidado, Long organizadorId) {
+    public Convite convidarUsuario(Long grupoId, String emailConvidado, Long organizadorId) {
         GrupoBolao grupo = grupoBolaoRepository.findById(grupoId).orElseThrow(() -> new ProjectException("Grupo nao encontrado"));
         Usuario convidado = usuarioRepository.findByEmail(emailConvidado).orElseThrow(UsuarioNaoExisteException::new);
 
@@ -121,7 +121,7 @@ public class LigaServiceImpl implements LigaService {
 
     @Override
     @Transactional
-    public void entrarEmGrupoPublico(String grupoId, Long usuarioId) {
+    public void entrarEmGrupoPublico(Long grupoId, Long usuarioId) {
         GrupoBolao grupo = grupoBolaoRepository.findById(grupoId).orElseThrow(() -> new ProjectException("Grupo nao encontrado"));
         Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(UsuarioNaoExisteException::new);
 
