@@ -1,25 +1,30 @@
 package com.ufcg.psoft.project;
 
+import com.ufcg.psoft.project.dto.PalpiteAtualizacaoRequestDTO;
 import com.ufcg.psoft.project.dto.PalpiteRequestDTO;
 import com.ufcg.psoft.project.dto.PalpiteResponseDTO;
 import com.ufcg.psoft.project.exception.GrupoNaoEncontradoException;
+import com.ufcg.psoft.project.exception.PalpiteFechadoException;
 import com.ufcg.psoft.project.exception.PalpiteJaExisteException;
 import com.ufcg.psoft.project.exception.PalpiteNaoEncontradoException;
 import com.ufcg.psoft.project.exception.PartidaInvalidaException;
 import com.ufcg.psoft.project.exception.PartidaNaoEncontradaException;
 import com.ufcg.psoft.project.exception.UsuarioNaoExisteException;
 import com.ufcg.psoft.project.exception.UsuarioNaoParticipaGrupoException;
+import com.ufcg.psoft.project.exception.UsuarioNaoProprietarioPalpiteException;
 import com.ufcg.psoft.project.model.Campeonato;
+import com.ufcg.psoft.project.model.ConfiguracaoPalpite;
 import com.ufcg.psoft.project.model.GrupoBolao;
 import com.ufcg.psoft.project.model.Palpite;
 import com.ufcg.psoft.project.model.Partida;
 import com.ufcg.psoft.project.model.StatusPartida;
 import com.ufcg.psoft.project.model.Usuario;
+import com.ufcg.psoft.project.service.PalpiteService;
+import com.ufcg.psoft.project.repository.ConfiguracaoPalpiteRepository;
 import com.ufcg.psoft.project.repository.GrupoBolaoRepository;
 import com.ufcg.psoft.project.repository.PalpiteRepository;
 import com.ufcg.psoft.project.repository.PartidaRepository;
 import com.ufcg.psoft.project.repository.UsuarioRepository;
-import com.ufcg.psoft.project.service.PalpiteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,7 +48,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("Testes do serviço de palpites - US7")
+@DisplayName("Testes do servico de palpites - US7 e US8")
 class PalpiteServiceTest {
 
     @Mock
@@ -58,14 +63,20 @@ class PalpiteServiceTest {
     @Mock
     private PartidaRepository partidaRepository;
 
+    @Mock
+    private ConfiguracaoPalpiteRepository configuracaoPalpiteRepository;
+
     @InjectMocks
     private PalpiteService palpiteService;
 
     private Usuario usuario;
+    private Usuario outroUsuario;
     private Campeonato campeonato;
     private Campeonato outroCampeonato;
     private GrupoBolao grupo;
     private Partida partida;
+    private Palpite palpite;
+    private ConfiguracaoPalpite configuracaoAberta;
     private PalpiteRequestDTO requestDTO;
 
     @BeforeEach
@@ -77,6 +88,16 @@ class PalpiteServiceTest {
                 .codigo("123456")
                 .email("ana@email.com")
                 .username("ana")
+                .perfil(Usuario.Perfil.PADRAO)
+                .build();
+
+        outroUsuario = Usuario.builder()
+                .id(2L)
+                .nome("Maria")
+                .endereco("Joao Pessoa")
+                .codigo("654321")
+                .email("maria@email.com")
+                .username("maria")
                 .perfil(Usuario.Perfil.PADRAO)
                 .build();
 
@@ -108,9 +129,24 @@ class PalpiteServiceTest {
                 .idApi(100L)
                 .timeMandante("Time A")
                 .timeVisitante("Time B")
-                .dataHora(LocalDateTime.now().plusDays(1))
+                .dataHora(LocalDateTime.now().plusHours(2))
                 .status(StatusPartida.AGENDADA)
                 .campeonato(campeonato)
+                .build();
+
+        palpite = Palpite.builder()
+                .id(10L)
+                .usuario(usuario)
+                .grupo(grupo)
+                .partida(partida)
+                .golsMandante(1)
+                .golsVisitante(0)
+                .build();
+
+        configuracaoAberta = ConfiguracaoPalpite.builder()
+                .grupo(grupo)
+                .minutosAbertura(180)
+                .minutosFechamento(30)
                 .build();
 
         requestDTO = new PalpiteRequestDTO(
@@ -133,6 +169,9 @@ class PalpiteServiceTest {
         when(partidaRepository.findById(100L))
                 .thenReturn(Optional.of(partida));
 
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
+
         when(palpiteRepository.existsByUsuarioAndGrupoAndPartida(
                 usuario,
                 grupo,
@@ -141,9 +180,9 @@ class PalpiteServiceTest {
 
         when(palpiteRepository.save(any(Palpite.class)))
                 .thenAnswer(invocation -> {
-                    Palpite palpite = invocation.getArgument(0);
-                    ReflectionTestUtils.setField(palpite, "id", 10L);
-                    return palpite;
+                    Palpite palpiteSalvo = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(palpiteSalvo, "id", 10L);
+                    return palpiteSalvo;
                 });
 
         PalpiteResponseDTO response =
@@ -172,6 +211,9 @@ class PalpiteServiceTest {
         when(partidaRepository.findById(100L))
                 .thenReturn(Optional.of(partida));
 
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
+
         when(palpiteRepository.existsByUsuarioAndGrupoAndPartida(
                 usuario,
                 grupo,
@@ -198,7 +240,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve criar palpite quando usuário não existe")
+    @DisplayName("Nao deve criar palpite quando usuario nao existe")
     void naoDeveCriarPalpiteQuandoUsuarioNaoExiste() {
         when(usuarioRepository.findById(1L))
                 .thenReturn(Optional.empty());
@@ -214,7 +256,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve criar palpite quando grupo não existe")
+    @DisplayName("Nao deve criar palpite quando grupo nao existe")
     void naoDeveCriarPalpiteQuandoGrupoNaoExiste() {
         when(usuarioRepository.findById(1L))
                 .thenReturn(Optional.of(usuario));
@@ -232,7 +274,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve criar palpite quando partida não existe")
+    @DisplayName("Nao deve criar palpite quando partida nao existe")
     void naoDeveCriarPalpiteQuandoPartidaNaoExiste() {
         when(usuarioRepository.findById(1L))
                 .thenReturn(Optional.of(usuario));
@@ -252,7 +294,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve criar palpite quando usuário não participa do grupo")
+    @DisplayName("Nao deve criar palpite quando usuario nao participa do grupo")
     void naoDeveCriarPalpiteQuandoUsuarioNaoParticipaGrupo() {
         grupo.getParticipantes().remove(usuario);
 
@@ -274,7 +316,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve criar palpite para partida de outro campeonato")
+    @DisplayName("Nao deve criar palpite para partida de outro campeonato")
     void naoDeveCriarPalpiteParaPartidaDeOutroCampeonato() {
         partida.setCampeonato(outroCampeonato);
 
@@ -296,7 +338,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve permitir palpite duplicado no mesmo grupo e partida")
+    @DisplayName("Nao deve permitir palpite duplicado")
     void naoDevePermitirPalpiteDuplicado() {
         when(usuarioRepository.findById(1L))
                 .thenReturn(Optional.of(usuario));
@@ -306,6 +348,9 @@ class PalpiteServiceTest {
 
         when(partidaRepository.findById(100L))
                 .thenReturn(Optional.of(partida));
+
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
 
         when(palpiteRepository.existsByUsuarioAndGrupoAndPartida(
                 usuario,
@@ -324,15 +369,6 @@ class PalpiteServiceTest {
     @Test
     @DisplayName("Deve listar palpites do grupo")
     void deveListarPalpitesDoGrupo() {
-        Palpite palpite = Palpite.builder()
-                .id(10L)
-                .usuario(usuario)
-                .grupo(grupo)
-                .partida(partida)
-                .golsMandante(2)
-                .golsVisitante(1)
-                .build();
-
         when(grupoRepository.findById(1L))
                 .thenReturn(Optional.of(grupo));
 
@@ -344,14 +380,14 @@ class PalpiteServiceTest {
 
         assertEquals(1, resultado.size());
         assertEquals(10L, resultado.get(0).id());
-        assertEquals(2, resultado.get(0).golsMandante());
-        assertEquals(1, resultado.get(0).golsVisitante());
+        assertEquals(1, resultado.get(0).golsMandante());
+        assertEquals(0, resultado.get(0).golsVisitante());
 
         verify(palpiteRepository).findByGrupo(grupo);
     }
 
     @Test
-    @DisplayName("Não deve listar palpites quando grupo não existe")
+    @DisplayName("Nao deve listar palpites quando grupo nao existe")
     void naoDeveListarQuandoGrupoNaoExiste() {
         when(grupoRepository.findById(1L))
                 .thenReturn(Optional.empty());
@@ -367,15 +403,6 @@ class PalpiteServiceTest {
     @Test
     @DisplayName("Deve buscar palpite por id")
     void deveBuscarPalpitePorId() {
-        Palpite palpite = Palpite.builder()
-                .id(10L)
-                .usuario(usuario)
-                .grupo(grupo)
-                .partida(partida)
-                .golsMandante(2)
-                .golsVisitante(1)
-                .build();
-
         when(palpiteRepository.findById(10L))
                 .thenReturn(Optional.of(palpite));
 
@@ -390,7 +417,7 @@ class PalpiteServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve buscar palpite inexistente")
+    @DisplayName("Nao deve buscar palpite inexistente")
     void naoDeveBuscarPalpiteInexistente() {
         when(palpiteRepository.findById(10L))
                 .thenReturn(Optional.empty());
@@ -398,6 +425,170 @@ class PalpiteServiceTest {
         assertThrows(
                 PalpiteNaoEncontradoException.class,
                 () -> palpiteService.buscar(10L)
+        );
+    }
+
+    @Test
+    @DisplayName("Proprietario pode editar antes do fechamento")
+    void proprietarioPodeEditarAntesDoFechamento() {
+        PalpiteAtualizacaoRequestDTO dto =
+                new PalpiteAtualizacaoRequestDTO(
+                        1L,
+                        3,
+                        2
+                );
+
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.of(palpite));
+
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
+
+        when(palpiteRepository.save(palpite))
+                .thenReturn(palpite);
+
+        PalpiteResponseDTO response =
+                palpiteService.atualizar(10L, dto);
+
+        assertEquals(3, response.golsMandante());
+        assertEquals(2, response.golsVisitante());
+
+        verify(palpiteRepository).save(palpite);
+    }
+
+    @Test
+    @DisplayName("Usuario que nao e proprietario nao pode editar")
+    void usuarioNaoProprietarioNaoPodeEditar() {
+        PalpiteAtualizacaoRequestDTO dto =
+                new PalpiteAtualizacaoRequestDTO(
+                        2L,
+                        3,
+                        2
+                );
+
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.of(palpite));
+
+        assertThrows(
+                UsuarioNaoProprietarioPalpiteException.class,
+                () -> palpiteService.atualizar(10L, dto)
+        );
+
+        verify(configuracaoPalpiteRepository, never())
+                .findByGrupo(grupo);
+
+        verify(palpiteRepository, never())
+                .save(any());
+    }
+
+    @Test
+    @DisplayName("Nao pode editar depois do fechamento")
+    void naoPodeEditarDepoisDoFechamento() {
+        partida.setDataHora(
+                LocalDateTime.now().plusMinutes(20)
+        );
+
+        PalpiteAtualizacaoRequestDTO dto =
+                new PalpiteAtualizacaoRequestDTO(
+                        1L,
+                        3,
+                        2
+                );
+
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.of(palpite));
+
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
+
+        assertThrows(
+                PalpiteFechadoException.class,
+                () -> palpiteService.atualizar(10L, dto)
+        );
+
+        verify(palpiteRepository, never())
+                .save(any());
+    }
+
+    @Test
+    @DisplayName("Proprietario pode excluir antes do fechamento")
+    void proprietarioPodeExcluirAntesDoFechamento() {
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.of(palpite));
+
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
+
+        palpiteService.excluir(10L, 1L);
+
+        verify(palpiteRepository).delete(palpite);
+    }
+
+    @Test
+    @DisplayName("Usuario que nao e proprietario nao pode excluir")
+    void usuarioNaoProprietarioNaoPodeExcluir() {
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.of(palpite));
+
+        assertThrows(
+                UsuarioNaoProprietarioPalpiteException.class,
+                () -> palpiteService.excluir(10L, 2L)
+        );
+
+        verify(palpiteRepository, never())
+                .delete(any());
+    }
+
+    @Test
+    @DisplayName("Nao pode excluir depois do fechamento")
+    void naoPodeExcluirDepoisDoFechamento() {
+        partida.setDataHora(
+                LocalDateTime.now().plusMinutes(20)
+        );
+
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.of(palpite));
+
+        when(configuracaoPalpiteRepository.findByGrupo(grupo))
+                .thenReturn(Optional.of(configuracaoAberta));
+
+        assertThrows(
+                PalpiteFechadoException.class,
+                () -> palpiteService.excluir(10L, 1L)
+        );
+
+        verify(palpiteRepository, never())
+                .delete(any());
+    }
+
+    @Test
+    @DisplayName("Nao pode editar palpite inexistente")
+    void naoPodeEditarPalpiteInexistente() {
+        PalpiteAtualizacaoRequestDTO dto =
+                new PalpiteAtualizacaoRequestDTO(
+                        1L,
+                        3,
+                        2
+                );
+
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                PalpiteNaoEncontradoException.class,
+                () -> palpiteService.atualizar(10L, dto)
+        );
+    }
+
+    @Test
+    @DisplayName("Nao pode excluir palpite inexistente")
+    void naoPodeExcluirPalpiteInexistente() {
+        when(palpiteRepository.findById(10L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                PalpiteNaoEncontradoException.class,
+                () -> palpiteService.excluir(10L, 1L)
         );
     }
 }

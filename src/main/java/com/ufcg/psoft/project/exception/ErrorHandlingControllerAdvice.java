@@ -60,36 +60,13 @@ public class ErrorHandlingControllerAdvice {
         return customErrorType;
     }
 
-    @ExceptionHandler(ProjectException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ResponseBody
-    public CustomErrorType onProjectException(ProjectException e) {
-
-        return defaultCustomErrorTypeConstruct(
-                e.getMessage()
-        );
-    }
-
-    @ExceptionHandler(PalpiteJaExisteException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ResponseBody
-    public CustomErrorType onPalpiteJaExiste(
-            PalpiteJaExisteException e) {
-
-        return defaultCustomErrorTypeConstruct(
-                e.getMessage()
-        );
-    }
-
     @ExceptionHandler(PalpiteNaoEncontradoException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ResponseBody
     public CustomErrorType onPalpiteNaoEncontrado(
             PalpiteNaoEncontradoException e) {
 
-        return defaultCustomErrorTypeConstruct(
-                e.getMessage()
-        );
+        return defaultCustomErrorTypeConstruct(e.getMessage());
     }
 
     @ExceptionHandler(PartidaNaoEncontradaException.class)
@@ -98,30 +75,32 @@ public class ErrorHandlingControllerAdvice {
     public CustomErrorType onPartidaNaoEncontrada(
             PartidaNaoEncontradaException e) {
 
-        return defaultCustomErrorTypeConstruct(
-                e.getMessage()
-        );
+        return defaultCustomErrorTypeConstruct(e.getMessage());
     }
 
-    @ExceptionHandler(PartidaInvalidaException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(UsuarioNaoProprietarioPalpiteException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     @ResponseBody
-    public CustomErrorType onPartidaInvalida(
-            PartidaInvalidaException e) {
+    public CustomErrorType onUsuarioNaoProprietario(
+            UsuarioNaoProprietarioPalpiteException e) {
 
-        return defaultCustomErrorTypeConstruct(
-                e.getMessage()
-        );
+        return defaultCustomErrorTypeConstruct(e.getMessage());
     }
 
-    @ExceptionHandler(UsuarioNaoParticipaGrupoException.class)
+    @ExceptionHandler(PalpiteFechadoException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseBody
+    public CustomErrorType onPalpiteFechado(
+            PalpiteFechadoException e) {
+
+        return defaultCustomErrorTypeConstruct(e.getMessage());
+    }
+
+    @ExceptionHandler(ProjectException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public CustomErrorType onUsuarioNaoParticipaGrupo(
-            UsuarioNaoParticipaGrupoException e) {
+    public CustomErrorType onProjectException(ProjectException e) {
 
-        return defaultCustomErrorTypeConstruct(
-                e.getMessage()
-        );
+        return defaultCustomErrorTypeConstruct(e.getMessage());
     }
 }

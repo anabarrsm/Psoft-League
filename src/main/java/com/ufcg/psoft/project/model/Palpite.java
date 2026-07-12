@@ -1,5 +1,7 @@
 package com.ufcg.psoft.project.model;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,6 +34,11 @@ public class Palpite {
     @Column(nullable = false)
     private Integer golsVisitante;
 
+    @Column(nullable = false)
+    private LocalDateTime dataCriacao;
+
+    private LocalDateTime dataAtualizacao;
+
     @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
@@ -44,12 +51,19 @@ public class Palpite {
     @JoinColumn(name = "partida_id", nullable = false)
     private Partida partida;
 
-    public void atualizar(Integer golsMandante,
-                          Integer golsVisitante){
+
+    @PrePersist
+    public void prePersist() {
+        this.dataCriacao = LocalDateTime.now();
+    }
+
+    public void atualizar(
+            Integer golsMandante,
+            Integer golsVisitante) {
 
         this.golsMandante = golsMandante;
         this.golsVisitante = golsVisitante;
-
+        this.dataAtualizacao = LocalDateTime.now();
     }
 
 }

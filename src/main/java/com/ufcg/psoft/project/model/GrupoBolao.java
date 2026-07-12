@@ -57,6 +57,13 @@ public class GrupoBolao {
     @OneToOne(mappedBy = "grupo", cascade = CascadeType.ALL)
     private ConfiguracaoPontuacao configuracaoPontuacao;
 
+    @OneToOne(
+        mappedBy = "grupo",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private ConfiguracaoPalpite configuracaoPalpite;
+
     public ConfiguracaoPontuacao getConfiguracaoPontuacao() {
         return configuracaoPontuacao;
     }
