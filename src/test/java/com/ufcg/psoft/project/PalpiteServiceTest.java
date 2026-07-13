@@ -143,11 +143,11 @@ class PalpiteServiceTest {
                 .golsVisitante(0)
                 .build();
 
-        configuracaoAberta = ConfiguracaoPalpite.builder()
-                .grupo(grupo)
-                .minutosAbertura(180)
-                .minutosFechamento(30)
-                .build();
+        configuracaoAberta = new ConfiguracaoPalpite(
+        grupo,
+        180,
+        30
+        );
 
         requestDTO = new PalpiteRequestDTO(
                 1L,

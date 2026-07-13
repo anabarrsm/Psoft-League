@@ -16,7 +16,9 @@ import java.util.ArrayList;
 @ControllerAdvice
 public class ErrorHandlingControllerAdvice {
 
-    private CustomErrorType defaultCustomErrorTypeConstruct(String message) {
+    private CustomErrorType defaultCustomErrorTypeConstruct(
+            String message) {
+
         return CustomErrorType.builder()
                 .timestamp(LocalDateTime.now())
                 .errors(new ArrayList<>())
@@ -28,15 +30,18 @@ public class ErrorHandlingControllerAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
     public CustomErrorType onMethodArgumentNotValidException(
-            MethodArgumentNotValidException e) {
+            MethodArgumentNotValidException exception) {
 
         CustomErrorType customErrorType =
                 defaultCustomErrorTypeConstruct(
                         "Erros de validacao encontrados"
                 );
 
-        for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
-            customErrorType.getErrors().add(fieldError.getDefaultMessage());
+        for (FieldError fieldError :
+                exception.getBindingResult().getFieldErrors()) {
+
+            customErrorType.getErrors()
+                    .add(fieldError.getDefaultMessage());
         }
 
         return customErrorType;
@@ -46,61 +51,81 @@ public class ErrorHandlingControllerAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
     public CustomErrorType onConstraintViolation(
-            ConstraintViolationException e) {
+            ConstraintViolationException exception) {
 
         CustomErrorType customErrorType =
                 defaultCustomErrorTypeConstruct(
                         "Erros de validacao encontrados"
                 );
 
-        for (ConstraintViolation<?> violation : e.getConstraintViolations()) {
-            customErrorType.getErrors().add(violation.getMessage());
+        for (ConstraintViolation<?> violation :
+                exception.getConstraintViolations()) {
+
+            customErrorType.getErrors()
+                    .add(violation.getMessage());
         }
 
         return customErrorType;
     }
 
-    @ExceptionHandler(PalpiteNaoEncontradoException.class)
+    @ExceptionHandler(
+            ConfiguracaoPalpiteNaoEncontradaException.class
+    )
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ResponseBody
-    public CustomErrorType onPalpiteNaoEncontrado(
-            PalpiteNaoEncontradoException e) {
+    public CustomErrorType onConfiguracaoPalpiteNaoEncontrada(
+            ConfiguracaoPalpiteNaoEncontradaException exception) {
 
-        return defaultCustomErrorTypeConstruct(e.getMessage());
+        return defaultCustomErrorTypeConstruct(
+                exception.getMessage()
+        );
     }
 
-    @ExceptionHandler(PartidaNaoEncontradaException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ResponseBody
-    public CustomErrorType onPartidaNaoEncontrada(
-            PartidaNaoEncontradaException e) {
-
-        return defaultCustomErrorTypeConstruct(e.getMessage());
-    }
-
-    @ExceptionHandler(UsuarioNaoProprietarioPalpiteException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    @ResponseBody
-    public CustomErrorType onUsuarioNaoProprietario(
-            UsuarioNaoProprietarioPalpiteException e) {
-
-        return defaultCustomErrorTypeConstruct(e.getMessage());
-    }
-
-    @ExceptionHandler(PalpiteFechadoException.class)
+    @ExceptionHandler(
+            ConfiguracaoPalpiteJaExisteException.class
+    )
     @ResponseStatus(HttpStatus.CONFLICT)
     @ResponseBody
-    public CustomErrorType onPalpiteFechado(
-            PalpiteFechadoException e) {
+    public CustomErrorType onConfiguracaoPalpiteJaExiste(
+            ConfiguracaoPalpiteJaExisteException exception) {
 
-        return defaultCustomErrorTypeConstruct(e.getMessage());
+        return defaultCustomErrorTypeConstruct(
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(
+            ConfiguracaoPalpiteInvalidaException.class
+    )
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public CustomErrorType onConfiguracaoPalpiteInvalida(
+            ConfiguracaoPalpiteInvalidaException exception) {
+
+        return defaultCustomErrorTypeConstruct(
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(UsuarioNaoOrganizadorException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ResponseBody
+    public CustomErrorType onUsuarioNaoOrganizador(
+            UsuarioNaoOrganizadorException exception) {
+
+        return defaultCustomErrorTypeConstruct(
+                exception.getMessage()
+        );
     }
 
     @ExceptionHandler(ProjectException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public CustomErrorType onProjectException(ProjectException e) {
+    public CustomErrorType onProjectException(
+            ProjectException exception) {
 
-        return defaultCustomErrorTypeConstruct(e.getMessage());
+        return defaultCustomErrorTypeConstruct(
+                exception.getMessage()
+        );
     }
 }

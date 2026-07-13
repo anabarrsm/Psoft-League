@@ -150,31 +150,31 @@ public class PalpiteService {
     }
 
     private void validarPeriodoAberto(
-            GrupoBolao grupo,
-            Partida partida) {
+        GrupoBolao grupo,
+        Partida partida) {
 
-        ConfiguracaoPalpite configuracao =
-                configuracaoPalpiteRepository.findByGrupo(grupo)
-                        .orElseGet(() -> ConfiguracaoPalpite.builder()
-                                .grupo(grupo)
-                                .minutosAbertura(120)
-                                .minutosFechamento(0)
-                                .build());
+    ConfiguracaoPalpite configuracao =
+            configuracaoPalpiteRepository.findByGrupo(grupo)
+                    .orElseGet(() -> new ConfiguracaoPalpite(
+                            grupo,
+                            120,
+                            0
+                    ));
 
-        LocalDateTime agora = LocalDateTime.now();
+    LocalDateTime agora = LocalDateTime.now();
 
-        LocalDateTime abertura = partida.getDataHora()
-                .minusMinutes(configuracao.getMinutosAbertura());
+    LocalDateTime abertura = partida.getDataHora()
+            .minusMinutes(configuracao.getMinutosAbertura());
 
-        LocalDateTime fechamento = partida.getDataHora()
-                .minusMinutes(configuracao.getMinutosFechamento());
+    LocalDateTime fechamento = partida.getDataHora()
+            .minusMinutes(configuracao.getMinutosFechamento());
 
-        if (agora.isBefore(abertura) ||
-                !agora.isBefore(fechamento)) {
+    if (agora.isBefore(abertura)
+            || !agora.isBefore(fechamento)) {
 
-            throw new PalpiteFechadoException();
-        }
+        throw new PalpiteFechadoException();
     }
+}
 
     private PalpiteResponseDTO toDTO(Palpite palpite) {
 

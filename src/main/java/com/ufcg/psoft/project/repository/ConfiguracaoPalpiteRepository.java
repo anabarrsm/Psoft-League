@@ -9,5 +9,7 @@ import java.util.Optional;
 public interface ConfiguracaoPalpiteRepository
         extends JpaRepository<ConfiguracaoPalpite, Long> {
 
+    boolean existsByGrupo(GrupoBolao grupo);
+
     Optional<ConfiguracaoPalpite> findByGrupo(GrupoBolao grupo);
 }

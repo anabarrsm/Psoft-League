@@ -33,6 +33,7 @@ public class GrupoBolao {
     @Builder.Default
     private Set<Palpite> palpites = new HashSet<>();
     
+    
     @Enumerated(EnumType.STRING)
     private Privacidade privacidade;
     
