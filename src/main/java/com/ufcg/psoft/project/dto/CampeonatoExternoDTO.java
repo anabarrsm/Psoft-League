@@ -1,9 +1,10 @@
 package com.ufcg.psoft.project.dto;
 
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-@Data
-public class CampeonatoExternoDTO {
-    private String id;
-    private String name;
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record CampeonatoExternoDTO(
+        String id,
+        String name
+) {
 }

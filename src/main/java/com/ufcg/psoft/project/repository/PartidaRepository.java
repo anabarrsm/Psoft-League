@@ -6,9 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface PartidaRepository
-        extends JpaRepository<Partida, Long> {
+public interface PartidaRepository extends JpaRepository<Partida, Long> {
 
     List<Partida> findByCampeonato(Campeonato campeonato);
-
 }
